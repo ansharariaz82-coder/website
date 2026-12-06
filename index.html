@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sahulat - Everyday Services</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="#" class="logo">Sahulat<span>.</span></a>
+      <ul class="nav-links">
+        <li><a href="#categories">Categories</a></li>
+        <li><a href="#providers">Providers</a></li>
+        <li><a href="#my-bookings" class="nav-btn">My Bookings (<span id="bookingCount">0</span>)</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-content">
+      <h1>ONE APP FOR EVERYDAY SERVICES</h1>
+      <p>Book trusted home services, health care, bills assistance & tutoring across your city.</p>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search service or area (e.g., Electrician, DHA)...">
+        <button onclick="filterProviders()">Search</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="categories" class="container section">
+    <h2 class="section-title">EXPLORE CATEGORIES</h2>
+    <div class="category-grid">
+      <div class="cat-card" onclick="filterByCategory('Home Services')">
+        <div class="cat-icon">🛠️</div>
+        <h3>Home Services</h3>
+        <p>Electricians, plumbers and AC repair</p>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Health')">
+        <div class="cat-icon">🩺</div>
+        <h3>Health</h3>
+        <p>Home doctors and nursing care</p>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Bills & Top-ups')">
+        <div class="cat-icon">💳</div>
+        <h3>Bills and Top-ups</h3>
+        <p>Utility bills and mobile load help</p>
+      </div>
+      <div class="cat-card" onclick="filterByCategory('Education')">
+        <div class="cat-icon">📚</div>
+        <h3>Education</h3>
+        <p>Home tutors and exam prep</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="providers" class="container section">
+    <div class="section-header">
+      <h2 class="section-title">VERIFIED PROVIDERS</h2>
+      <div class="filter-controls">
+        <select id="catDropdown" onchange="filterProviders()">
+          <option value="All">All Categories</option>
+          <option value="Home Services">Home Services</option>
+          <option value="Health">Health</option>
+          <option value="Bills & Top-ups">Bills and Top-ups</option>
+          <option value="Education">Education</option>
+        </select>
+
+        <select id="areaDropdown" onchange="filterProviders()">
+          <option value="All">All Areas</option>
+          <option value="DHA">DHA</option>
+          <option value="Clifton">Clifton</option>
+          <option value="Gulshan-e-Iqbal">Gulshan-e-Iqbal</option>
+          <option value="PECHS">PECHS</option>
+          <option value="North Nazimabad">North Nazimabad</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="providerGrid" class="provider-grid">
+    </div>
+  </section>
+
+  <section id="my-bookings" class="container section">
+    <h2 class="section-title">MY BOOKINGS</h2>
+    <div id="bookingsList" class="bookings-grid">
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <div>
+        <h3>Sahulat.</h3>
+        <p>Making everyday household tasks effortless.</p>
+      </div>
+      <p>&copy; 2026 Sahulat Pakistan. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-box">
+      <span class="close-btn" onclick="closeModal('profileModal')">&times;</span>
+      <div id="profileContent"></div>
+    </div>
+  </div>
+
+  <div id="bookingModal" class="modal hidden">
+    <div class="modal-box">
+      <span class="close-btn" onclick="closeModal('bookingModal')">&times;</span>
+      <h2 class="modal-heading">Book Service</h2>
+      <p id="modalProviderInfo" class="modal-sub"></p>
+
+      <div id="confirmBanner" class="confirm-banner hidden">
+        ✓ Booking Confirmed! Check "My Bookings" below.
+      </div>
+
+      <form id="bookingForm" onsubmit="return submitBooking(event);">
+        <input type="hidden" id="hiddenProviderName">
+        <input type="hidden" id="hiddenServiceName">
+
+        <div class="form-group">
+          <label>Your Full Name *</label>
+          <input type="text" id="custName" placeholder="e.g., Sara Ahmed">
+          <span class="error" id="errName"></span>
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number (11 digits) *</label>
+          <input type="text" id="custPhone" placeholder="e.g., 03001234567">
+          <span class="error" id="errPhone"></span>
+        </div>
+
+        <div class="form-group">
+          <label>Select Area *</label>
+          <select id="custArea">
+            <option value="">-- Choose Area --</option>
+            <option value="DHA">DHA</option>
+            <option value="Clifton">Clifton</option>
+            <option value="Gulshan-e-Iqbal">Gulshan-e-Iqbal</option>
+            <option value="PECHS">PECHS</option>
+            <option value="North Nazimabad">North Nazimabad</option>
+          </select>
+          <span class="error" id="errArea"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Preferred Date *</label>
+            <input type="date" id="bookDate">
+            <span class="error" id="errDate"></span>
+          </div>
+
+          <div class="form-group">
+            <label>Time Slot *</label>
+            <select id="bookSlot">
+              <option value="">-- Choose Slot --</option>
+              <option value="Morning (9 AM - 12 PM)">Morning (9 AM - 12 PM)</option>
+              <option value="Afternoon (12 PM - 4 PM)">Afternoon (12 PM - 4 PM)</option>
+              <option value="Evening (4 PM - 8 PM)">Evening (4 PM - 8 PM)</option>
+            </select>
+            <span class="error" id="errSlot"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Address / Notes</label>
+          <textarea id="bookNotes" rows="2" placeholder="House #, street or details..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary full-btn">Confirm Booking</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
